@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<!-- saved from url=(0037)file:///C:/Users/HP/Desktop/game.html -->
+<html lang="en" style="--tg-viewport-height: 100vh; --tg-viewport-stable-height: 100vh;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BarberTap Game</title>
+    <script src="./BarberTap Game_files/telegram-web-app.js.загрузка"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .points {
+            font-size: 64px;
+            font-weight: bold;
+            color: #00d9ff;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.8);
+            margin-bottom: 20px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 217, 255, 0.5); }
+            50% { text-shadow: 0 0 40px rgba(0, 217, 255, 1); }
+        }
+
+        .tap-button {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 5px solid #00d9ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+            position: relative;
+            user-select: none;
+        }
+
+        .tap-button:active {
+            transform: scale(0.9);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.8);
+        }
+
+        .tap-button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #555 0%, #333 100%);
+        }
+
+        .tap-button img {
+            width: 70%;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.3));
+            pointer-events: none;
+        }
+
+        .tap-effect {
+            position: absolute;
+            font-size: 40px;
+            font-weight: bold;
+            color: #00ff00;
+            pointer-events: none;
+            animation: float-up 1s ease-out forwards;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
+        }
+
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-120px) scale(1.5);
+            }
+        }
+
+        .energy-section {
+            width: 100%;
+            max-width: 350px;
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .energy-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .energy-bar-bg {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .energy-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00d9ff, #667eea);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.5);
+        }
+
+        .info-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 350px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00d9ff;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="level-badge" id="level">Beginner ✂️</div>
+    <div class="points" id="points">103</div>
+
+    <div class="tap-button" id="tapButton">
+        <img src="./BarberTap Game_files/barber-pole_1f488.png" alt="Barber Pole">
+    </div>
+
+    <div class="energy-section">
+        <div class="energy-info">
+            <span>⚡ Energy</span>
+            <span id="energyText">1.716666666666646/100</span>
+        </div>
+        <div class="energy-bar-bg">
+            <div class="energy-bar" id="energyBar" style="width: 1.71667%;"></div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-value" id="totalTaps">103</div>
+            <div class="stat-label">Total Taps</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="highScore">103</div>
+            <div class="stat-label">High Score</div>
+        </div>
+    </div>
+
+    <div class="info-text">
+        💡 Energy regenerates 1 per minute<br>
+        🎯 Tap to earn points!
+    </div>
+
+    <script>
+        // Initialize Telegram
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        // Game settings
+        const MAX_ENERGY = 100;
+        const ENERGY_PER_TAP = 1;
+        const POINTS_PER_TAP = 1;
+        const ENERGY_REGEN_RATE = 1; // per minute
+
+        // Levels
+        const LEVELS = [
+            { points: 0, name: "Beginner ✂️" },
+            { points: 1000, name: "Junior Master 🪒" },
+            { points: 5000, name: "Pro Barber 💈" },
+            { points: 25000, name: "Top Tier Master 🏆" },
+            { points: 100000, name: "Barber God ⚡" }
+        ];
+
+        // Game state
+        let points = 0;
+        let energy = MAX_ENERGY;
+        let totalTaps = 0;
+        let highScore = 0;
+
+        // Load saved data
+        function loadGame() {
+            const saved = localStorage.getItem('barberTapGame');
+            if (saved) {
+                const data = JSON.parse(saved);
+                points = data.points || 0;
+                energy = data.energy || MAX_ENERGY;
+                totalTaps = data.totalTaps || 0;
+                highScore = data.highScore || 0;
+
+                // Calculate energy regeneration
+                if (data.lastSave) {
+                    const minutesPassed = (Date.now() - data.lastSave) / 60000;
+                    energy = Math.min(MAX_ENERGY, energy + Math.floor(minutesPassed * ENERGY_REGEN_RATE));
+                }
+            }
+            updateUI();
+        }
+
+        // Save game data
+        function saveGame() {
+            const data = {
+                points: points,
+                energy: energy,
+                totalTaps: totalTaps,
+                highScore: highScore,
+                lastSave: Date.now()
+            };
+            localStorage.setItem('barberTapGame', JSON.stringify(data));
+        }
+
+        // Get current level
+        function getCurrentLevel() {
+            let level = LEVELS[0];
+            for (let l of LEVELS) {
+                if (points >= l.points) level = l;
+            }
+            return level;
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('points').textContent = points.toLocaleString();
+            document.getElementById('energyText').textContent = `${energy}/${MAX_ENERGY}`;
+            document.getElementById('energyBar').style.width = `${(energy / MAX_ENERGY) * 100}%`;
+            document.getElementById('level').textContent = getCurrentLevel().name;
+            document.getElementById('totalTaps').textContent = totalTaps.toLocaleString();
+            document.getElementById('highScore').textContent = highScore.toLocaleString();
+
+            // Update high score
+            if (points > highScore) {
+                highScore = points;
+            }
+
+            // Disable button if no energy
+            const button = document.getElementById('tapButton');
+            if (energy < ENERGY_PER_TAP) {
+                button.classList.add('disabled');
+            } else {
+                button.classList.remove('disabled');
+            }
+        }
+
+        // Create tap effect
+        function createTapEffect(x, y) {
+            const button = document.getElementById('tapButton');
+            const rect = button.getBoundingClientRect();
+
+            const effect = document.createElement('div');
+            effect.className = 'tap-effect';
+            effect.textContent = `+${POINTS_PER_TAP}`;
+            effect.style.left = `${x - rect.left}px`;
+            effect.style.top = `${y - rect.top}px`;
+
+            button.appendChild(effect);
+
+            setTimeout(() => effect.remove(), 1000);
+        }
+
+        // Handle tap
+        function handleTap(e) {
+            if (energy < ENERGY_PER_TAP) {
+                if (tg?.HapticFeedback) {
+                    tg.HapticFeedback.notificationOccurred('error');
+                }
+                return;
+            }
+
+            // Update game state
+            points += POINTS_PER_TAP;
+            energy -= ENERGY_PER_TAP;
+            totalTaps++;
+
+            // Get tap position
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            // Create effect
+            createTapEffect(clientX, clientY);
+
+            // Haptic feedback
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+
+            // Update UI and save
+            updateUI();
+            saveGame();
+        }
+
+        // Energy regeneration (every second)
+        setInterval(() => {
+            if (energy < MAX_ENERGY) {
+                energy = Math.min(MAX_ENERGY, energy + (ENERGY_REGEN_RATE / 60));
+                updateUI();
+            }
+        }, 1000);
+
+        // Auto-save every 5 seconds
+        setInterval(saveGame, 5000);
+
+        // Event listeners
+        const tapButton = document.getElementById('tapButton');
+        tapButton.addEventListener('touchstart', handleTap);
+        tapButton.addEventListener('click', handleTap);
+        tapButton.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Load game on start
+        loadGame();
+
+        // Initial haptic
+        if (tg?.HapticFeedback) {
+            tg.HapticFeedback.impactOccurred('medium');
+        }
+    </script>
+
+
+</body></html>
